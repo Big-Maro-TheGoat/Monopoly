@@ -151,6 +151,12 @@ public class GameEngine {
         }
         return null;
     }
+    
+    
+ // Appends tile landing outcomes to latestmsg for ui (y3ne lw et3ml action b3d ma el player et7rk zy ano ynzl 3ala chance then add el latest msg)
+public void appendMessage(String extra) {
+    this.lastMessage += extra;
+}
  
     /*
     public boolean canBuyCurrentProperty(){

@@ -1,5 +1,7 @@
 package mono;
 
+
+
 import java.util.Scanner;
 
 public class Main {
