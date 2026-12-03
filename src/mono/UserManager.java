@@ -2,10 +2,11 @@ package mono;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class UserManager {
 
-    private ArrayList<user> users;
+    private ArrayList<User> users;
     private FileHandler fileHandler;    
 
     public UserManager() {
@@ -18,8 +19,8 @@ public class UserManager {
         }
     }
 
-    public user findUserById(String id) {
-        for (user u : this.users) {
+    public User findUserById(String id) {
+        for (User u : this.users) {
             if (u.getId().equalsIgnoreCase(id)) {
                 return u;
             }
@@ -27,7 +28,7 @@ public class UserManager {
         return null;
     }
 
-    public boolean addUser(user user) {
+    public boolean addUser(User user) {
         if (findUserById(user.getId()) != null) {
             return false; // User already exists
         }
@@ -44,7 +45,7 @@ public class UserManager {
     }
 
     public boolean deleteUser(String id) {
-        user user = findUserById(id);
+        User user = findUserById(id);
         if (user == null) {
             return false;
         }
@@ -61,7 +62,7 @@ public class UserManager {
     }
 
     public boolean editUser(String id, String newName, String newEmail) {
-        user user = findUserById(id);
+        User user = findUserById(id);
         if (user == null) {
             return false;
         }
@@ -92,10 +93,24 @@ public class UserManager {
             System.out.println("No users found.");
             return;
         }
-        for (user u : users) {
+        for (User u : users) {
             System.out.println("ID: " + u.getId() + " | Name: " + u.getName()
                     + " | Email: " + u.getEmail() + " | Games: " + u.getGamesPlayed()
                     + " | Wins: " + u.getWins());
         }
     }
+    
+    
+    public ArrayList<User> getUsers(){return users;}
+    
+    public void recordMatchResult(Player winner, List<Player> allPlayers ){
+    for(Player i:allPlayers) if(i.getUserProfile()!=null) i.getUserProfile().incrementGamesPlayed();
+    
+    if(winner!=null&&winner.getUserProfile()!=null) winner.getUserProfile().incrementWins();
+    
+        try {
+            fileHandler.saveUsersToFile(users);
+        } catch (IOException ex) {System.out.println("Error saving match stats: " + ex.getMessage());}
+    }
+  
 }

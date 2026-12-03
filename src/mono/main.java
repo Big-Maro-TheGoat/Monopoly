@@ -2,7 +2,7 @@ package mono;
 
 import java.util.Scanner;
 
-public class main {
+public class Main {
 
     private static void displayMenu() {
         System.out.println("=== USER MANAGEMENT SYSTEM ===");
@@ -31,7 +31,7 @@ public class main {
                     String name = s.nextLine().trim();
                     System.out.print("Enter Email: ");
                     String email = s.nextLine().trim();
-                    if (userManager.addUser(new user(id, name, email))) {
+                    if (userManager.addUser(new User(id, name, email))) {
                         System.out.println("User added successfully.");
                     } else {
                         System.out.println("Error: User ID already exists or write failed.");
