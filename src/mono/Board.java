@@ -1,6 +1,6 @@
 package mono;
 
-// The 40 tiles Monopoly board (0-39 tiles where board position = index)
+// The 40 tiles Monopoly board (0-39 tiles where board position = index).
 public class Board {
 
     private Tile[] tiles;
