@@ -1,6 +1,6 @@
 package mono;
 
-    // Property Tiles (streets, railroads, utilities) which represents purchasable & trade-able tiles.
+    // Property Tiles (streets, railroads, utilities) which represents purchasable & trade-able tiles..
 public class PropertyTile extends Tile implements Purchasable, Tradeable {
 
     private int price;
