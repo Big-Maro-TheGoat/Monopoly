@@ -27,7 +27,18 @@ public class UserManager {
         }
         return null;
     }
-
+    
+    public User login(String id, String email) {
+    if (id == null || email == null) {
+        return null;
+    }
+    User user = findUserById(id.trim());
+    if (user != null && user.getEmail().equalsIgnoreCase(email.trim())) {
+        return user;
+    }
+    return null;
+}
+    
     public boolean addUser(User user) {
         if (findUserById(user.getId()) != null) {
             return false; // User already exists

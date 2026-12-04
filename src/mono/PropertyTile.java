@@ -8,7 +8,7 @@ public class PropertyTile extends Tile implements Purchasable, Tradeable {
     private Player owner;
     private ColorGroup color;
 
-    // PropertyTile's constructor: It initializes everything.
+
     public PropertyTile(int position, String name, int price, int rent, ColorGroup color) {
         super(position, name, TileType.PROPERTY);
         this.price = price;
@@ -17,7 +17,7 @@ public class PropertyTile extends Tile implements Purchasable, Tradeable {
         this.owner = null;
     }
 
-   // Once player lands on a property: if they do not own it and it is owned by SOMEBODY, they'll be forced to pay rent.
+   // if owned by someone pay rent
     @Override
     public void onLanded(Player player) {
         if (owner != null && owner != player) {
@@ -26,11 +26,10 @@ public class PropertyTile extends Tile implements Purchasable, Tradeable {
         }
     }
 
-    // Purchase function for properties, it returns true if the purchase is successful
-    // returns false if the purchase is unsuccessful. 
+//purshace function
     @Override
     public boolean buy(Player player) {
-        if (owner != null || player.getBalance() < price) { // Checks if the property is already taken (has an owner) or if the player does not have sufficient balance.
+        if (owner != null || player.getBalance() < price) {//checks if player is poor or prop has owner
             return false;
         }
         player.updateBalance(-price);
@@ -38,28 +37,28 @@ public class PropertyTile extends Tile implements Purchasable, Tradeable {
         return true;
     }
 
-    // Only the current owner can give the property away, and only to a different, real player.
+
     @Override
     public boolean trade(Player sender, Player receiver) {
-        if (this.owner != null && this.owner.equals(sender) && receiver != null && receiver != sender) { // This checks if the owner is not null, and if the owner is the sender, and if the receiver is not null, and if the receiver is not the sender.
+        if (this.owner != null && this.owner.equals(sender) && receiver != null && receiver != sender) { 
             setOwner(receiver);
             return true;
         }
         return false;
     }
 
-    // Returns the Property Trade Value (in double)
+    
     @Override
     public double getTradeValue() {
         return (double) price;
     }
 
-    // NEW METHOD: Was Requested By Marwan's GameEngine.java
+ 
     public boolean isOwned() {
         return owner != null;
     }
 
-    // PropertyTiles Setters and Getters
+
     @Override
     public int getPrice() {
         return price;
@@ -79,7 +78,7 @@ public class PropertyTile extends Tile implements Purchasable, Tradeable {
         this.owner = owner;
     }
 
-    // Needed by the UI to draw the color bar
+
     public ColorGroup getColor() {
         return color;
     }

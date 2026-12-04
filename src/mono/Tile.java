@@ -6,7 +6,6 @@ public abstract class Tile {
     private int position;
     private TileType tileType;
 
-// Constructor that initializes the shared attributes by all tiles (Special + PropertyTiles)
     public Tile(int position, String name, TileType tileType) {
         this.position = position;
         this.name = name;
@@ -24,7 +23,6 @@ public abstract class Tile {
     public TileType getTileType() {
         return tileType;
     }
-
 
 // Allows for polymorphism: As different tiles ( Special Tiles / Property Tiles) implement this to do a different behavior
     public abstract void onLanded(Player player);

@@ -1,6 +1,6 @@
 package mono;
 
-// Defines the 5 types of Tiles in the Monopoly 40-tiles game
+// Defines the 5 types of Tiles
 public enum TileType {
     CORNER,
     TAX,

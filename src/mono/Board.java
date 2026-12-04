@@ -1,20 +1,20 @@
 package mono;
 
-// The 40 tiles Monopoly board (0-39 tiles where board position = index).
+
 public class Board {
 
     private Tile[] tiles;
 
-    // Creates 40 empty tiles then initializes them
+    
     public Board() {
         this.tiles = new Tile[40];
         initializeBoard();
     }
 
-    // Fills tiles from tiles[0] to tiles[39] (CLASSIC MONOPOLY!)
-    public void initializeBoard() {
-        //  Side 1 (south) from Go to Jail 
 
+    public void initializeBoard() {
+    
+//side 1
         tiles[0] = new SpecialTile(0, "GO", TileType.CORNER, 0);
         tiles[1] = new PropertyTile(1, "Mediterranean Avenue", 60, 2, ColorGroup.BROWN);
         tiles[2] = new SpecialTile(2, "Community Chest", TileType.COMMUNITY_CHEST, 0);
@@ -26,7 +26,7 @@ public class Board {
         tiles[8] = new PropertyTile(8, "Vermont Avenue", 100, 6, ColorGroup.LIGHT_BLUE);
         tiles[9] = new PropertyTile(9, "Connecticut Avenue", 120, 8, ColorGroup.LIGHT_BLUE);
 
-        //  Side 2 (West) from Jail to Free Parking 
+        // side 2 
         tiles[10] = new SpecialTile(10, "Jail / Just Visiting", TileType.CORNER, 0);
         tiles[11] = new PropertyTile(11, "St. Charles Place", 140, 10, ColorGroup.PINK);
         tiles[12] = new PropertyTile(12, "Electric Company", 150, 28, ColorGroup.UTILITY);
@@ -38,7 +38,7 @@ public class Board {
         tiles[18] = new PropertyTile(18, "Tennessee Avenue", 180, 14, ColorGroup.ORANGE);
         tiles[19] = new PropertyTile(19, "New York Avenue", 200, 16, ColorGroup.ORANGE);
 
-        //  Side 3 (North) from Free Parking to Go To Jail 
+        //side3
         tiles[20] = new SpecialTile(20, "Free Parking", TileType.CORNER, 0);
         tiles[21] = new PropertyTile(21, "Kentucky Avenue", 220, 18, ColorGroup.RED);
         tiles[22] = new SpecialTile(22, "Chance", TileType.CHANCE, 0);
@@ -50,7 +50,7 @@ public class Board {
         tiles[28] = new PropertyTile(28, "Water Works", 150, 28, ColorGroup.UTILITY);
         tiles[29] = new PropertyTile(29, "Marvin Gardens", 280, 24, ColorGroup.YELLOW);
 
-        //  Side 4 (East) from Go To Jail to GO 
+        //  side4
         tiles[30] = new SpecialTile(30, "Go To Jail", TileType.CORNER, 0);
         tiles[31] = new PropertyTile(31, "Pacific Avenue", 300, 26, ColorGroup.GREEN);
         tiles[32] = new PropertyTile(32, "North Carolina Avenue", 300, 26, ColorGroup.GREEN);
@@ -64,7 +64,7 @@ public class Board {
 
     }
 
-    // Returns the tile at the board position - Throws IndexOutOfBoundsException if the position is not within (0-39)
+   //return tile at postion
     public Tile getTile(int position) {
         if (position < 0 || position >= tiles.length) {
             throw new IndexOutOfBoundsException("Invalid Board Position: " + position);
@@ -73,7 +73,7 @@ public class Board {
         return tiles[position];
     }
 
-    // Total number of tiles on the board (40)
+ 
     public int getTileCount() {
         return tiles.length;
     }
