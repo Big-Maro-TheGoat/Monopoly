@@ -2,7 +2,7 @@ package mono;
 import java.util.Random;
 
 
-// special Tiles: GO, Jail, Free Parking, Go To Jail, Tax, Chance, Community Chest
+// special Tiles: GO, Jail, Free Parking, Go To Jail, Tax, Chance, Community Chest.
 public class SpecialTile extends Tile {
     private int taxAmount;
     private static final Random random = new Random(); // creates a "Random Object
