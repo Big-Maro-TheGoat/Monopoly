@@ -1,9 +1,6 @@
 package mono;
 
-/**
- * Represents the property sets on a standard Monopoly board.
- * Used by PropertyTile and matched to CSS color bars in Member 2's BoardView.
- */
+//  Colors used by the tiles and properties (it's going to be used by the UI)
 public enum ColorGroup {
     BROWN,
     LIGHT_BLUE,
