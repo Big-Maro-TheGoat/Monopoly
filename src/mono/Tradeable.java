@@ -1,20 +1,12 @@
 package mono;
 
-/**
- * Interface for assets that can be transferred between players during a trade.
- */
+// Interface for tiles / assets that CAN be traded between players
 public interface Tradeable {
 
-    /**
-     * Transfers ownership of this asset from sender to receiver.
-     * - Verify sender is the current owner and receiver is not null.
-     * - Update owner to receiver (and handle any agreed trade value if applicable).
-     * @return true if the trade succeeded, false otherwise.
-     */
+
+// Transfers Ownership of the property from the Sender to Receiver: Returns true if the trade is successful, and returns false otherwise.
     boolean trade(Player sender, Player receiver);
 
-    /**
-     * @return The base valuation of this asset used during trades.
-     */
+// Returns the base valuation of the tile/property.
     double getTradeValue();
 }
