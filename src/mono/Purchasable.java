@@ -1,30 +1,17 @@
 package mono;
 
-/**
- * Interface for board items or properties that can be purchased and charge rent.
- */
+// Interface for board tiles/items that can be purchased, rented, and so on.
 public interface Purchasable {
 
-    /**
-     * Attempts to sell this asset to the given player.
-     * - Must check that getOwner() == null and player.getBalance() >= getPrice().
-     * - Deducts price from player and assigns player as the new owner.
-     * @return true if purchase succeeded, false otherwise.
-     */
+// Attempt to sell the property to the player (if available) return true if the purchaseable is successful, and return false otherwise.
     boolean buy(Player player);
 
-    /**
-     * @return The purchase cost of this asset.
-     */
+// Returns the price of the property
     int getPrice();
 
-    /**
-     * @return The rent amount owed when an opponent lands on this asset.
-     */
+// Returns the amount of rent owed
     int getRent();
 
-    /**
-     * @return The Player who currently owns this asset, or null if unowned.
-     */
+// Returns the player who owns the tile/property
     Player getOwner();
 }
