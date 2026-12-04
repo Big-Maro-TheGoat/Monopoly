@@ -1,5 +1,4 @@
 package mono;
-//awaiting ali y5ls...
 import java.util.List;
 
 public class GameEngine {
@@ -12,7 +11,7 @@ public class GameEngine {
     private boolean gameOver;
     private boolean statsRecorded; //only updates users once even if ui checks game over multiple times
     private String lastMessage;
-// private Board board;
+    private Board board;
     
 //constructor
     public GameEngine(List<Player> players, UserManager userManager) {
@@ -25,7 +24,7 @@ public class GameEngine {
         this.gameOver = false;
         this.statsRecorded = false;
         this.lastMessage = "Game Started! " + getCurrentPlayer().getName() + "'s turn.\n";
-        //this.board=new Board();
+        this.board=new Board();
     }
 
     public Player getCurrentPlayer() {
@@ -59,7 +58,7 @@ public class GameEngine {
                 curr.setJailTurns(0);
                 curr.move(steps);
                 lastMessage = curr.getName() + " rolled doubles (" + steps + ") to escape Jail and moved to position " + curr.getPosition() + "!\n";
-                //board.getTile(curr.getPosition()).onLand(curr,this);
+                landOnCurrentTile(curr);
             } else {
                 curr.setJailTurns(curr.getJailTurns() + 1);
                 if (curr.getJailTurns() >= 3) {
@@ -68,7 +67,7 @@ public class GameEngine {
                     curr.setJailTurns(0);
                     curr.move(steps);
                     lastMessage = curr.getName() + " paid $50 bail on turn 3, rolled " + steps + ", and moved to position " + curr.getPosition() + ".\n";
-                    //board.getTile(curr.getPosition()).onLand(curr,this);
+                    landOnCurrentTile(curr);
                 } else {
                     lastMessage = curr.getName() + "'s turns in jail: " + curr.getJailTurns() + "/3\n";
                 }
@@ -92,11 +91,42 @@ public class GameEngine {
             curr.move(steps);
             lastMessage = curr.getName() + " has rolled: " + steps + " and is now at position: " + curr.getPosition()
                     + (dice.isDouble() ? " (Doubles! Roll again)" : "") + "\n";
-            //board.getTile(curr.getPosition()).onLand(curr, this);
             hasRolled = !dice.isDouble();
+            landOnCurrentTile(curr);
         }
  
         isGameOver();
+    }
+
+    //chk tile rule then print what happend
+    private void landOnCurrentTile(Player curr) {
+        
+        Tile tile = board.getTile(curr.getPosition());
+        double before = curr.getBalance();
+        tile.onLanded(curr);
+        double diff = curr.getBalance() - before;
+
+        if (curr.isInJail()) {
+            hasRolled = true; 
+            consecutiveDoubles = 0;
+            lastMessage = curr.getName() + " landed on " + tile.getName() + " and was sent to Jail!\n";
+            return;
+        }
+
+        if (diff != 0) {
+            appendMessage(curr.getName() + (diff > 0 ? " received $" : " paid $")
+                    + (int) Math.abs(diff) + " at " + tile.getName() + "\n");
+        }
+        checkBankruptcy(curr);
+    }
+
+   
+    private void checkBankruptcy(Player p) {
+        if (!p.isBankrupt() && p.getBalance() < 0) {
+            p.declareBankrupt();
+            hasRolled = true; 
+            appendMessage(p.getName() + " is BANKRUPT! Their properties are back on the market.\n");
+        }
     }
  
     public void payJailBail() {
@@ -110,6 +140,11 @@ public class GameEngine {
  
     public void endTurn() {
         if (isGameOver()) {
+            return;
+        }
+
+        if (!hasRolled) {
+            lastMessage = "You must roll before ending your turn!\n";
             return;
         }
  
@@ -154,11 +189,10 @@ public class GameEngine {
     
     
  // Appends tile landing outcomes to latestmsg for ui (y3ne lw et3ml action b3d ma el player et7rk zy ano ynzl 3ala chance then add el latest msg)
-public void appendMessage(String extra) {
-    this.lastMessage += extra;
-}
+    public void appendMessage(String extra) {
+        this.lastMessage += extra;
+    }
  
-    /*
     public boolean canBuyCurrentProperty(){
         if(isGameOver()) return false;
  
@@ -171,9 +205,7 @@ public void appendMessage(String extra) {
  
         return (!prop.isOwned() && curr.getBalance() >= prop.getPrice()); 
     }
-    */
  
-    /*
     public void buyCurrentProperty(){
         if(!canBuyCurrentProperty() ) {
             lastMessage="Cannot buy this!\n";
@@ -182,13 +214,23 @@ public void appendMessage(String extra) {
  
         Player curr = getCurrentPlayer();
         PropertyTile prop = (PropertyTile) board.getTile(curr.getPosition());
-        curr.updateBalance(-prop.getPrice());
-        prop.setOwner(curr);
-        curr.addProperty(prop);
- 
-        lastMessage=curr.getName()+ " bought " + prop.getName()+ " for " + prop.getPrice() + "\n";
+        if (prop.buy(curr)) {
+            curr.addProperty(prop);
+            lastMessage=curr.getName()+ " bought " + prop.getName()+ " for $" + prop.getPrice() + "\n";
+        }
     }
-    */
+
+    // Trade a property and keep both players' lists in sync
+    public boolean tradeProperty(PropertyTile prop, Player sender, Player receiver) {
+        if (!prop.trade(sender, receiver)) {
+            lastMessage = "Trade failed!\n";
+            return false;
+        }
+        sender.removeProperty(prop);
+        receiver.addProperty(prop);
+        lastMessage = sender.getName() + " traded " + prop.getName() + " to " + receiver.getName() + "\n";
+        return true;
+    }
  
     //getters w setters dol mostly 34an nour
  
@@ -208,9 +250,7 @@ public void appendMessage(String extra) {
         return hasRolled;
     }
 
-    /*
     public Board getBoard(){
         return board;
     }
-    */
 }

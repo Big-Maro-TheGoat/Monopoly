@@ -3,7 +3,7 @@ package mono;
 import java.util.List;
 import java.util.ArrayList;
 
-   //mestane ali y3ml 7agto.... uncomment when he is done
+   //mestane ali y3ml 7agto.... uncommented!
 
 
 public class Player {
@@ -13,7 +13,8 @@ public class Player {
     private boolean inJail;
     private User userProfile;
     private int jailTurns;
-   // private List<PropertyTile> ownedProperties;
+    private boolean bankrupt;
+    private List<PropertyTile> ownedProperties;
     
             
     public Player(User userProfile) { //constructor converting from user to player obj and initlizes the player
@@ -23,8 +24,8 @@ public class Player {
        this.inJail=false;
        this.position=0;
        this.jailTurns=0;
-       
-      //this.ownedProperties= new ArrayList<>();
+       this.bankrupt=false;
+       this.ownedProperties= new ArrayList<>();
     }
 
     public void move(int steps) { //steps comes from gameengine which comes from dice roll moves player and checks if they passed go
@@ -37,11 +38,13 @@ public class Player {
        this.balance += amount;
     }
 
-  /* 
     public void addProperty(PropertyTile tile){
-    if(tile!=null&& !ownedProperties.contains(tile) ) ownedProperties.add(tile);
+        if(tile!=null&& !ownedProperties.contains(tile) ) ownedProperties.add(tile);
     }
-    */
+
+    public void removeProperty(PropertyTile tile){
+        ownedProperties.remove(tile);
+    }
     
 //getters and setters
     
@@ -70,30 +73,31 @@ public class Player {
     }
     
     public void setPosition(int position){
-    this.position=position;
+        this.position=position;
     }
     
- public boolean isBankrupt() {
-    return this.balance < 0;
-}
+    public boolean isBankrupt() {
+        return this.bankrupt;
+    }
+
+    public void declareBankrupt() { 
+        this.bankrupt = true;
+        for (PropertyTile tile : ownedProperties) {
+            tile.setOwner(null);
+        }
+        ownedProperties.clear();
+    }
     
-   public int getJailTurns(){
-   return this.jailTurns;
-   }
-   public void setJailTurns(int jailTurns){
-   this.jailTurns=jailTurns;
-   }
+    public int getJailTurns(){
+        return this.jailTurns;
+    }
     
-   
-/*
-   public List<PropertyTile> getOwnedProperties(){
-   return ownedProperties;
-   }
-   
-   
-   */
-   
-   
-  
+    public void setJailTurns(int jailTurns){
+        this.jailTurns=jailTurns;
+    }
+    
+    public List<PropertyTile> getOwnedProperties(){
+        return ownedProperties;
+    }
     
 }
