@@ -1,0 +1,126 @@
+.root {
+    -fx-background-color: #CDE6D0;
+    -fx-font-family: "Arial Black";
+}
+
+#playerName {
+    -fx-font-size: 22;
+    -fx-text-fill: black;
+}
+
+#heading3 {
+    -fx-font-size: 14;
+    -fx-text-fill: black;
+}
+
+.label {
+    -fx-font-size: 15;
+    -fx-text-alignment: center;
+}
+
+.tile-info-label {
+    -fx-font-family: Arial;
+    -fx-font-weight: bold;
+    -fx-font-size: 14;
+    -fx-background-color: #E4F2E6;
+    -fx-border-color: black;
+    -fx-border-width: 2;
+    -fx-padding: 8;
+    -fx-min-width: 260;
+}
+
+.die-box {
+    -fx-background-color: white;
+    -fx-text-fill: black;
+    -fx-font-size: 22;
+    -fx-min-width: 46;
+    -fx-min-height: 46;
+    -fx-alignment: center;
+    -fx-border-color: black;
+    -fx-border-width: 3;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+
+.button {
+    -fx-background-color: #EA2227;
+    -fx-text-fill: white;
+    -fx-font-size: 15;
+    -fx-border-color: black;
+    -fx-border-width: 3;
+    -fx-border-insets: -2;
+}
+
+.button:hover {
+    -fx-background-color: #CDE6D0;
+    -fx-text-fill: black;
+    -fx-cursor: hand;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.player-box {
+    -fx-border-color: transparent;
+    -fx-border-width: 3;
+    -fx-border-radius: 8;
+}
+
+.active-player-box {
+    -fx-border-color: #EA2227;
+    -fx-background-color: #B8D8BE;
+    -fx-background-radius: 8;
+}
+
+.table-view {
+    -fx-border-color: #EA2227;
+    -fx-border-width: 3;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-background-color: #CDE6D0;
+    -fx-border-radius: 8;
+}
+
+.table-view .column-header,
+.table-view .column-header-background .filler {
+    -fx-background-color: #EA2227;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-font-size: 12;
+}
+
+.table-view .cell {
+    -fx-font-size: 12;
+    -fx-font-family: Arial;
+    -fx-font-weight: bold;
+    -fx-background-color: #CDE6D0;
+    -fx-alignment: CENTER_LEFT;
+    -fx-border-width: 0;
+}
+
+.game-log {
+    -fx-font-family: Arial;
+    -fx-font-size: 12;
+    -fx-border-color: black;
+    -fx-border-width: 2;
+}
+
+.gameover-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.85);
+    -fx-padding: 30;
+}
+
+#gameOverTitle {
+    -fx-font-size: 38;
+    -fx-text-fill: #EA2227;
+}
+
+#winnerLabel {
+    -fx-font-size: 24;
+    -fx-text-fill: #CDE6D0;
+}
