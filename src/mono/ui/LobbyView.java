@@ -1,9 +1,5 @@
 package mono.ui;
 
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-
 import java.util.ArrayList;
 import java.util.function.Consumer;
 import javafx.collections.FXCollections;
@@ -477,18 +473,6 @@ public class LobbyView {
         }
     }
 
-    public static void main(String[] args) {
-        Application.launch(LobbyLauncher.class, args);
-    }
-
-    public static class LobbyLauncher extends Application {
-        @Override
-        public void start(Stage primaryStage) {
-            LobbyView lobby = new LobbyView();
-            Scene scene = new Scene(lobby.getView(), 900, 600);
-            primaryStage.setTitle("Monopoly Lobby");
-            primaryStage.setScene(scene);
-            primaryStage.show();
-        }
-    }
+   
+   
 }
