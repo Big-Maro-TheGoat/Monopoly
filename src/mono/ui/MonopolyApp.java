@@ -30,12 +30,12 @@ public class MonopolyApp extends Application {
         primaryStage.centerOnScreen();
     }
 
-    public void startGame(GameEngine engine) {
-        BoardView boardView = new BoardView(engine);
-        Scene boardScene = new Scene(boardView, 1420, 820);
-        primaryStage.setScene(boardScene);
-        primaryStage.centerOnScreen();
-    }
+public void startGame(GameEngine engine) {
+    BoardView boardView = new BoardView(engine, this::showLobby);
+    Scene boardScene = new Scene(boardView, 1420, 820);
+    primaryStage.setScene(boardScene);
+    primaryStage.centerOnScreen();
+}
 
     public void startGame(List<Player> players) {
         GameEngine engine = new GameEngine(players, userManager);
