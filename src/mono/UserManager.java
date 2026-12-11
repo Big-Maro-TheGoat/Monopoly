@@ -1,21 +1,45 @@
 package mono;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 public class UserManager {
 
     private ArrayList<User> users;
-    private FileHandler fileHandler;    
+    private final String filename;
 
     public UserManager() {
-        this.fileHandler = new FileHandler("users.csv");
-        try {
-            this.users = fileHandler.loadUsersFromFile();
-        } catch (IOException e) {
-            System.out.println("Error loading users from file: " + e.getMessage());
-            this.users = new ArrayList<>(); //empty list if fails
+        this("users.dat");
+    }
+
+    public UserManager(String filename) {
+        this.filename = filename;
+        this.users = loadUsersFromFile();
+    }
+
+    @SuppressWarnings("unchecked")
+    private ArrayList<User> loadUsersFromFile() {
+        File file = new File(filename);
+        if (!file.exists()) {
+            return new ArrayList<>();
+        }
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
+            return (ArrayList<User>) ois.readObject();
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Error loading users from binary file: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    private void saveUsersToFile() throws IOException {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename))) {
+            oos.writeObject(users);
         }
     }
 
@@ -27,18 +51,18 @@ public class UserManager {
         }
         return null;
     }
-    
+
     public User login(String id, String email) {
-    if (id == null || email == null) {
+        if (id == null || email == null) {
+            return null;
+        }
+        User user = findUserById(id.trim());
+        if (user != null && user.getEmail().equalsIgnoreCase(email.trim())) {
+            return user;
+        }
         return null;
     }
-    User user = findUserById(id.trim());
-    if (user != null && user.getEmail().equalsIgnoreCase(email.trim())) {
-        return user;
-    }
-    return null;
-}
-    
+
     public boolean addUser(User user) {
         if (findUserById(user.getId()) != null) {
             return false; // User already exists
@@ -46,11 +70,11 @@ public class UserManager {
 
         users.add(user);
         try {
-            fileHandler.saveUsersToFile(users);
+            saveUsersToFile();
             return true;
         } catch (IOException e) {
             System.out.println("Error saving user: " + e.getMessage());
-            users.remove(user); 
+            users.remove(user);
             return false;
         }
     }
@@ -63,11 +87,11 @@ public class UserManager {
 
         users.remove(user);
         try {
-            fileHandler.saveUsersToFile(users);
+            saveUsersToFile();
             return true;
         } catch (IOException e) {
             System.out.println("Error deleting user from file: " + e.getMessage());
-            users.add(user); 
+            users.add(user);
             return false;
         }
     }
@@ -89,11 +113,11 @@ public class UserManager {
         }
 
         try {
-            fileHandler.saveUsersToFile(users);
+            saveUsersToFile();
             return true;
         } catch (IOException e) {
             System.out.println("Error updating user file: " + e.getMessage());
-            user.setName(oldName); 
+            user.setName(oldName);
             user.setEmail(oldEmail);
             return false;
         }
@@ -110,18 +134,26 @@ public class UserManager {
                     + " | Wins: " + u.getWins());
         }
     }
-    
-    
-    public ArrayList<User> getUsers(){return users;}
-    
-    public void recordMatchResult(Player winner, List<Player> allPlayers ){
-    for(Player i:allPlayers) if(i.getUserProfile()!=null) i.getUserProfile().incrementGamesPlayed();
-    
-    if(winner!=null&&winner.getUserProfile()!=null) winner.getUserProfile().incrementWins();
-    
-        try {
-            fileHandler.saveUsersToFile(users);
-        } catch (IOException ex) {System.out.println("Error saving match stats: " + ex.getMessage());}
+
+    public ArrayList<User> getUsers() {
+        return users;
     }
-  
+
+    public void recordMatchResult(Player winner, List<Player> allPlayers) {
+        for (Player i : allPlayers) {
+            if (i.getUserProfile() != null) {
+                i.getUserProfile().incrementGamesPlayed();
+            }
+        }
+
+        if (winner != null && winner.getUserProfile() != null) {
+            winner.getUserProfile().incrementWins();
+        }
+
+        try {
+            saveUsersToFile();
+        } catch (IOException ex) {
+            System.out.println("Error saving match stats: " + ex.getMessage());
+        }
+    }
 }

@@ -11,5 +11,8 @@ public enum ColorGroup {
     GREEN,
     DARK_BLUE,
     RAILROAD,
-    UTILITY
+    UTILITY;
+    public boolean isBuildable() {
+        return this != RAILROAD && this != UTILITY;
+    }
 }

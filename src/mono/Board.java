@@ -1,5 +1,6 @@
 package mono;
-
+import java.util.ArrayList;
+import java.util.List;
 
 public class Board {
 
@@ -77,4 +78,45 @@ public class Board {
     public int getTileCount() {
         return tiles.length;
     }
+    
+    public List<PropertyTile> getPropertiesByColor(ColorGroup color) {
+        List<PropertyTile> group = new ArrayList<>();
+        if (color == null) return group;
+
+        for (Tile t : tiles) {
+            if (t instanceof PropertyTile) {
+                PropertyTile prop = (PropertyTile) t;
+                if (prop.getColor() == color) {
+                    group.add(prop);
+                }
+            }
+        }
+        return group;
+    }
+
+    public boolean ownsFullColorSet(Player player, ColorGroup color) {
+        if (player == null || color == null || !color.isBuildable()) {
+            return false;
+        }
+        List<PropertyTile> group = getPropertiesByColor(color);
+        if (group.isEmpty()) return false;
+
+        for (PropertyTile prop : group) {
+            if (prop.getOwner() == null || !prop.getOwner().equals(player)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean colorGroupHasBuildings(ColorGroup color) {
+        for (PropertyTile prop : getPropertiesByColor(color)) {
+            if (prop.hasBuildings()) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    
 }

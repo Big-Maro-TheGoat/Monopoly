@@ -1,5 +1,6 @@
 package mono;
 import java.util.List;
+import java.util.ArrayList;
 
 public class GameEngine {
     private List<Player> players;
@@ -12,6 +13,7 @@ public class GameEngine {
     private boolean statsRecorded; //only updates users once even if ui checks game over multiple times
     private String lastMessage;
     private Board board;
+    private int goPassCount;
     
 //constructor
     public GameEngine(List<Player> players, UserManager userManager) {
@@ -25,6 +27,8 @@ public class GameEngine {
         this.statsRecorded = false;
         this.lastMessage = "Game Started! " + getCurrentPlayer().getName() + "'s turn.\n";
         this.board=new Board();
+        this.goPassCount = 0;
+     PropertyTile.setGlobalRentMultiplier(1);
     }
 
     public Player getCurrentPlayer() {
@@ -53,22 +57,28 @@ public class GameEngine {
  
         //if player in jail
         if (curr.isInJail()) {
-            if (dice.isDouble()) {
-                curr.setInJail(false);
-                curr.setJailTurns(0);
-                curr.move(steps);
-                lastMessage = curr.getName() + " rolled doubles (" + steps + ") to escape Jail and moved to position " + curr.getPosition() + "!\n";
-                landOnCurrentTile(curr);
-            } else {
+         if (dice.isDouble()) {
+              curr.setInJail(false);
+              curr.setJailTurns(0);
+              int oldPos = curr.getPosition();
+              curr.move(steps);
+              lastMessage = curr.getName() + " rolled doubles (" + steps + ") to escape Jail and moved to position " + curr.getPosition() + "!\n";
+              checkGoEscalation(oldPos, steps);
+              landOnCurrentTile(curr);
+          }
+            else {
                 curr.setJailTurns(curr.getJailTurns() + 1);
-                if (curr.getJailTurns() >= 3) {
-                    curr.updateBalance(-50.0);
-                    curr.setInJail(false);
-                    curr.setJailTurns(0);
-                    curr.move(steps);
-                    lastMessage = curr.getName() + " paid $50 bail on turn 3, rolled " + steps + ", and moved to position " + curr.getPosition() + ".\n";
-                    landOnCurrentTile(curr);
-                } else {
+if (curr.getJailTurns() >= 3) {
+                  curr.updateBalance(-50.0);
+                  curr.setInJail(false);
+                  curr.setJailTurns(0);
+                  int oldPos = curr.getPosition();
+                  curr.move(steps);
+                  lastMessage = curr.getName() + " paid $50 bail on turn 3, rolled " + steps + ", and moved to position " + curr.getPosition() + ".\n";
+                  checkGoEscalation(oldPos, steps);
+                  landOnCurrentTile(curr);
+              }
+                else {
                     lastMessage = curr.getName() + "'s turns in jail: " + curr.getJailTurns() + "/3\n";
                 }
             }
@@ -88,11 +98,13 @@ public class GameEngine {
                 return;
             }
 
-            curr.move(steps);
-            lastMessage = curr.getName() + " has rolled: " + steps + " and is now at position: " + curr.getPosition()
-                    + (dice.isDouble() ? " (Doubles! Roll again)" : "") + "\n";
-            hasRolled = !dice.isDouble();
-            landOnCurrentTile(curr);
+int oldPos = curr.getPosition();
+          curr.move(steps);
+          lastMessage = curr.getName() + " has rolled: " + steps + " and is now at position: " + curr.getPosition()
+                  + (dice.isDouble() ? " (Doubles! Roll again)" : "") + "\n";
+          hasRolled = !dice.isDouble();
+          checkGoEscalation(oldPos, steps);
+          landOnCurrentTile(curr);
         }
  
         isGameOver();
@@ -232,6 +244,93 @@ public class GameEngine {
         return true;
     }
  
+    
+    public boolean canTradeProperty(PropertyTile prop, Player expectedOwner) {
+        if (prop == null || expectedOwner == null) return false;
+        if (prop.getOwner() == null || !prop.getOwner().equals(expectedOwner)) return false;
+        if (prop.hasBuildings() || board.colorGroupHasBuildings(prop.getColor())) {
+            return false;
+        }
+        return true;
+    }
+
+    public List<PropertyTile> getTradeableProperties(Player player) {
+        List<PropertyTile> list = new ArrayList<>();
+        if (player == null) return list;
+        for (PropertyTile prop : player.getOwnedProperties()) {
+            if (canTradeProperty(prop, player)) {
+                list.add(prop);
+            }
+        }
+        return list;
+    }
+
+    public boolean executeTrade(Player p1, PropertyTile p1Prop, double p1Cash,
+                                Player p2, PropertyTile p2Prop, double p2Cash) {
+        if (isGameOver() || p1 == null || p2 == null || p1.equals(p2)) {
+            lastMessage = "Invalid trade participants!\n";
+            return false;
+        }
+        if (p1Prop == null && p2Prop == null) {
+            lastMessage = "Trade must include at least one property!\n";
+            return false;
+        }
+        if (p1Cash < 0 || p2Cash < 0 || p1.getBalance() < p1Cash || p2.getBalance() < p2Cash) {
+            lastMessage = "Trade failed: insufficient cash for offer!\n";
+            return false;
+        }
+        if (p1Prop != null && !canTradeProperty(p1Prop, p1)) {
+            lastMessage = "Cannot trade " + p1Prop.getName() + " while buildings exist on its color set!\n";
+            return false;
+        }
+        if (p2Prop != null && !canTradeProperty(p2Prop, p2)) {
+            lastMessage = "Cannot trade " + p2Prop.getName() + " while buildings exist on its color set!\n";
+            return false;
+        }
+
+        // Transfer properties
+        if (p1Prop != null) {
+            if (!p1Prop.trade(p1, p2)) {
+                lastMessage = "Trade failed on " + p1Prop.getName() + "!\n";
+                return false;
+            }
+            p1.removeProperty(p1Prop);
+            p2.addProperty(p1Prop);
+        }
+        if (p2Prop != null) {
+            if (!p2Prop.trade(p2, p1)) {
+                lastMessage = "Trade failed on " + p2Prop.getName() + "!\n";
+                return false;
+            }
+            p2.removeProperty(p2Prop);
+            p1.addProperty(p2Prop);
+        }
+
+        // Transfer cash
+        if (p1Cash > 0) {
+            p1.updateBalance(-p1Cash);
+            p2.updateBalance(p1Cash);
+        }
+        if (p2Cash > 0) {
+            p2.updateBalance(-p2Cash);
+            p1.updateBalance(p2Cash);
+        }
+
+        String offer1 = formatTradeSide(p1Prop, p1Cash);
+        String offer2 = formatTradeSide(p2Prop, p2Cash);
+        lastMessage = "DEAL! " + p1.getName() + " gave [" + offer1 + "] to "
+                + p2.getName() + " for [" + offer2 + "]\n";
+        return true;
+    }
+
+    private String formatTradeSide(PropertyTile prop, double cash) {
+        if (prop != null && cash > 0) return prop.getName() + " + $" + (int) cash;
+        if (prop != null) return prop.getName();
+        if (cash > 0) return "$" + (int) cash;
+        return "Nothing";
+    }
+    
+    
     //getters w setters dol mostly 34an nour
  
     public List<Player> getPlayers() {
@@ -253,4 +352,79 @@ public class GameEngine {
     public Board getBoard(){
         return board;
     }
+    
+    public boolean canBuildOn(Player player, PropertyTile prop) {
+        if (isGameOver() || player == null || prop == null) {
+            return false;
+        }
+        if (prop.getOwner() == null || !prop.getOwner().equals(player)) {
+            return false;
+        }
+        if (!board.ownsFullColorSet(player, prop.getColor())) {
+            return false;
+        }
+        if (prop.hasHotel()) {
+            return false;
+        }
+        return player.getBalance() >= prop.getHouseCost();
+    }
+
+    public List<PropertyTile> getBuildableProperties(Player player) {
+        List<PropertyTile> buildable = new ArrayList<>();
+        if (player == null) return buildable;
+
+        for (PropertyTile prop : player.getOwnedProperties()) {
+            if (canBuildOn(player, prop)) {
+                buildable.add(prop);
+            }
+        }
+        return buildable;
+    }
+
+    public boolean buildOnProperty(PropertyTile prop) {
+        Player curr = getCurrentPlayer();
+        if (!canBuildOn(curr, prop)) {
+            lastMessage = "Cannot build on " + (prop != null ? prop.getName() : "property") + "!\n";
+            return false;
+        }
+
+        if (prop.getHouses() < 4) {
+            if (prop.buildHouse(curr)) {
+                lastMessage = curr.getName() + " built House #" + prop.getHouses()
+                        + " on " + prop.getName() + " (-$" + prop.getHouseCost() + ")\n";
+                return true;
+            }
+        } else {
+            if (prop.buildHotel(curr)) {
+                lastMessage = curr.getName() + " upgraded " + prop.getName()
+                        + " to a HOTEL (-$" + prop.getHouseCost() + ")\n";
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    
+    private void checkGoEscalation(int oldPos, int steps) {
+        if (oldPos + steps >= 40) {
+            goPassCount++;
+            if (goPassCount % 2 == 0) {
+                int currentMult = PropertyTile.getGlobalRentMultiplier();
+                if (currentMult < 32) {
+                    PropertyTile.setGlobalRentMultiplier(currentMult * 2);
+                    appendMessage("INFLATION! " + goPassCount + " GO passes reached — ALL RENTS DOUBLED TO "
+                            + PropertyTile.getGlobalRentMultiplier() + "x!\n");
+                }
+            }
+        }
+    }
+
+    public int getRentMultiplier() {
+        return PropertyTile.getGlobalRentMultiplier();
+    }
+
+    public int getGoPassCount() {
+        return goPassCount;
+    }
+    
 }
