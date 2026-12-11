@@ -20,12 +20,13 @@ import javafx.util.Duration;
 import mono.*;
 
 import java.io.InputStream;
+import java.net.URL;
 import java.util.*;
 
 public class BoardView extends BorderPane {
 
-private static final double BOARD_SIZE = 720.0;   // was 800.0
-private static final double CORNER_SIZE = 94.0;   // was 104.0
+    private static final double BOARD_SIZE = 720.0;
+    private static final double CORNER_SIZE = 94.0;
     private static final double TILE_SIZE = (BOARD_SIZE - 2 * CORNER_SIZE) / 9.0;
     private static final double SPRITE_SIZE = 34.0;
 
@@ -43,6 +44,7 @@ private static final double CORNER_SIZE = 94.0;   // was 104.0
     };
 
     private final GameEngine engine;
+    private final Runnable onBackToLobby;
 
     // Board & Sprites
     private final Pane boardPane;
@@ -74,11 +76,18 @@ private static final double CORNER_SIZE = 94.0;   // was 104.0
     private final VBox summaryBox = new VBox(6);
 
     public BoardView(GameEngine engine) {
+        this(engine, null);
+    }
+
+    public BoardView(GameEngine engine, Runnable onBackToLobby) {
         this.engine = engine;
+        this.onBackToLobby = onBackToLobby;
         this.setPrefSize(1420, 820);
 
-        String css = getClass().getResource("Styles.css").toExternalForm();
-        this.getStylesheets().add(css);
+        URL cssUrl = getClass().getResource("Styles.css");
+        if (cssUrl != null) {
+            this.getStylesheets().add(cssUrl.toExternalForm());
+        }
 
         // --- CENTER: Board Image + Player Sprites + Game Over Overlay ---
         boardPane = new Pane();
@@ -93,7 +102,16 @@ private static final double CORNER_SIZE = 94.0;   // was 104.0
         winnerLabel.setId("winnerLabel");
         summaryBox.setAlignment(Pos.CENTER);
 
-        gameOverOverlay = new VBox(14, gameOverTitle, winnerLabel, summaryBox);
+        Button backToLobbyBtn = new Button("BACK TO LOBBY");
+        backToLobbyBtn.setVisible(onBackToLobby != null);
+        backToLobbyBtn.setManaged(onBackToLobby != null);
+        backToLobbyBtn.setOnAction(e -> {
+            if (this.onBackToLobby != null) {
+                this.onBackToLobby.run();
+            }
+        });
+
+        gameOverOverlay = new VBox(14, gameOverTitle, winnerLabel, summaryBox, backToLobbyBtn);
         gameOverOverlay.setAlignment(Pos.CENTER);
         gameOverOverlay.getStyleClass().add("gameover-overlay");
         gameOverOverlay.setVisible(false);
@@ -311,7 +329,7 @@ private static final double CORNER_SIZE = 94.0;   // was 104.0
     }
 
     /**
-     * Maps board index 0-39 to (x, y) pixel coordinates on the 800x800 board image.
+     * Maps board index 0-39 to (x, y) pixel coordinates on the board image.
      */
     private double[] calculateSpritePosition(int tileIndex, int playerIndex) {
         double cx, cy;
