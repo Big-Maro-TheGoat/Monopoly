@@ -22,7 +22,8 @@
 > Instead, use this only as a reference for ideas and try building your own implementation from scratch. If you get stuck or want help understanding how any of the OOP architecture or JavaFX views work, feel free to reach out to me—I am happy to help.
 
 <div align="center">
-  <img src="images/demo.gif" alt="Monopoly Gameplay Demo" width="750" />
+  <img src="images/lobby.png" alt="Monopoly Lobby" width="48%" />
+  <img src="images/gameplay.png" alt="Monopoly Gameplay" width="48%" />
 </div>
 
 ---
@@ -95,6 +96,9 @@ Want to explore, modify, or package the code yourself? Clone the repository and 
 │   ├── mono/             # Core game logic, board models, player accounts & JavaFX UI
 │   │   └── ui/           # Launcher.java, MonopolyApp.java, LobbyView.java & game views
 │   └── sprites/          # Board graphics, player tokens, cards & icon.png
+├── images/
+│   ├── lobby.png         # Lobby screenshot for README
+│   └── gameplay.png      # Gameplay screenshot for README
 ├── packaging/
 │   └── icon.ico          # Multi-resolution Windows executable icon
 ├── nbproject/            # NetBeans project configuration
@@ -108,7 +112,7 @@ Want to explore, modify, or package the code yourself? Clone the repository and 
 
 | Member | GitHub | Contribution |
 | :--- | :--- | :--- |
-| **Marwan** | [@Big-Maro-TheGoat](https://github.com/Big-Maro-TheGoat) | Team Lead, Game Engine & Core Logic Packaging & Integration |
+| **Marwan** | [@Big-Maro-TheGoat](https://github.com/Big-Maro-TheGoat) | Team Lead, Game Engine & Core Logic, Packaging & Integration |
 | **Nour** | [@Noureldin007](https://github.com/Noureldin007) | Board JavaFX UI & Animations |
 | **Ali** | [@NulllTone](https://github.com/NulllTone) | Board, Tiles & Trading |
 | **Ismail** | [@ismail-boomtakh](https://github.com/ismail-boomtakh) | User Accounts & Lobby View |
