@@ -3,6 +3,11 @@
 *.log
 *.ctxt
 
+release/
+dist/
+build/
+*.zip
+
 # Package files
 *.jar
 *.war
