@@ -16,7 +16,9 @@ import mono.Player;
 import mono.User;
 import mono.UserManager;
 
+import java.awt.Desktop;
 import java.io.InputStream;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -37,12 +39,23 @@ public class LobbyView extends BorderPane {
         "#EA2227", "#1D4ED8", "#2A9D8F", "#E9A825"
     };
 
+    private static final String REPO_URL = "https://github.com/Big-Maro-TheGoat/Monopoly";
+
+    private record TeamMember(String name, String role, String githubUrl) {}
+
+    private static final List<TeamMember> TEAM_MEMBERS = List.of(
+        new TeamMember("Marwan", "Team Lead, Game Engine & Core Logic", "https://github.com/Big-Maro-TheGoat"),
+        new TeamMember("Nour", "Board JavaFX UI & Animations", "https://github.com/Noureldin007"),
+        new TeamMember("Ali", "Board, Tiles & Trading", "https://github.com/NulllTone"),
+        new TeamMember("Ismail", "User Accounts & Lobby View", "https://github.com/ismail-boomtakh")
+    );
+
     private final UserManager userManager;
     private final Consumer<GameEngine> onGameStarted;
     private final List<Player> lobbyPlayers = new ArrayList<>();
     private int guestCounter = 1;
 
-    // Mode toggle & form container
+    //
     private final ToggleGroup modeGroup = new ToggleGroup();
     private final StackPane formHolder = new StackPane();
 
@@ -85,7 +98,7 @@ public class LobbyView extends BorderPane {
         return userManager;
     }
 
-    private VBox buildTopBanner() {
+    private BorderPane buildTopBanner() {
         Label title = new Label("MONOPOLY");
         title.setStyle(
             "-fx-background-color: #EA2227; -fx-text-fill: white; -fx-font-size: 32; " +
@@ -95,8 +108,28 @@ public class LobbyView extends BorderPane {
         Label subtitle = new Label("PLAYER LOBBY (" + MIN_PLAYERS + "-" + MAX_PLAYERS + " PLAYERS)");
         subtitle.setId("heading3");
 
-        VBox banner = new VBox(6, title, subtitle);
-        banner.setAlignment(Pos.CENTER);
+        VBox centerBox = new VBox(6, title, subtitle);
+        centerBox.setAlignment(Pos.CENTER);
+
+        Button creditsBtn = new Button("CREDITS");
+        creditsBtn.setStyle(
+            "-fx-background-color: #E9A825; -fx-text-fill: black; -fx-font-size: 12; " +
+            "-fx-font-weight: bold; -fx-padding: 6 14 6 14; " +
+            "-fx-border-color: black; -fx-border-width: 2; -fx-cursor: hand;"
+        );
+        creditsBtn.setOnAction(e -> showCreditsDialog());
+
+        HBox rightBox = new HBox(creditsBtn);
+        rightBox.setAlignment(Pos.TOP_RIGHT);
+        rightBox.setPrefWidth(110);
+
+        Region leftSpacer = new Region();
+        leftSpacer.setPrefWidth(110);
+
+        BorderPane banner = new BorderPane();
+        banner.setLeft(leftSpacer);
+        banner.setCenter(centerBox);
+        banner.setRight(rightBox);
         banner.setPadding(new Insets(0, 0, 16, 0));
         return banner;
     }
@@ -478,6 +511,97 @@ public class LobbyView extends BorderPane {
         dialog.getDialogPane().setContent(content);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         dialog.showAndWait();
+    }
+
+    private void showCreditsDialog() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Credits");
+        if (this.getScene() != null && this.getScene().getWindow() != null) {
+            dialog.initOwner(this.getScene().getWindow());
+        }
+
+        DialogPane pane = dialog.getDialogPane();
+        pane.setStyle("-fx-background-color: #E4F2E6; -fx-border-color: black; -fx-border-width: 3;");
+        pane.getButtonTypes().add(ButtonType.CLOSE);
+
+        // Header with game icon and title
+        HBox headerBox = new HBox(12);
+        headerBox.setAlignment(Pos.CENTER_LEFT);
+
+        InputStream iconStream = getClass().getResourceAsStream("/sprites/icon.png");
+        if (iconStream != null) {
+            ImageView iconView = new ImageView(new Image(iconStream));
+            iconView.setFitWidth(48);
+            iconView.setFitHeight(48);
+            iconView.setPreserveRatio(true);
+            headerBox.getChildren().add(iconView);
+        }
+
+        Label titleLbl = new Label("MONOPOLY — The Team");
+        titleLbl.setStyle(
+            "-fx-background-color: #EA2227; -fx-text-fill: white; -fx-font-size: 16; " +
+            "-fx-font-weight: bold; -fx-padding: 6 14 6 14; -fx-border-color: black; -fx-border-width: 2;"
+        );
+        headerBox.getChildren().add(titleLbl);
+
+        // Game GitHub Repository button
+        Button repoBtn = new Button("GAME GITHUB REPOSITORY  ↗");
+        repoBtn.setMaxWidth(Double.MAX_VALUE);
+        repoBtn.setStyle(
+            "-fx-background-color: #24292E; -fx-text-fill: white; -fx-font-size: 13; " +
+            "-fx-font-weight: bold; -fx-padding: 8 14 8 14; " +
+            "-fx-border-color: black; -fx-border-width: 2; -fx-cursor: hand;"
+        );
+        repoBtn.setOnAction(e -> openUrl(REPO_URL));
+
+        // Team member cards with individual GitHub buttons
+        VBox membersBox = new VBox(8);
+        for (TeamMember member : TEAM_MEMBERS) {
+            Label nameLbl = new Label(member.name());
+            nameLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 14; -fx-text-fill: black;");
+
+            Label roleLbl = new Label(member.role());
+            roleLbl.setStyle("-fx-font-family: Arial; -fx-font-size: 12; -fx-text-fill: #2B2B2B;");
+
+            VBox infoBox = new VBox(2, nameLbl, roleLbl);
+            HBox.setHgrow(infoBox, Priority.ALWAYS);
+
+            Button ghBtn = new Button("GitHub  ↗");
+            ghBtn.setStyle(
+                "-fx-background-color: #E9A825; -fx-text-fill: black; -fx-font-size: 12; " +
+                "-fx-font-weight: bold; -fx-padding: 5 12 5 12; " +
+                "-fx-border-color: black; -fx-border-width: 2; -fx-cursor: hand;"
+            );
+            ghBtn.setOnAction(e -> openUrl(member.githubUrl()));
+
+            HBox row = new HBox(12, infoBox, ghBtn);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setPadding(new Insets(8, 12, 8, 12));
+            row.setStyle(
+                "-fx-background-color: #B8D8BE; -fx-border-color: black; " +
+                "-fx-border-width: 2; -fx-background-radius: 6; -fx-border-radius: 6;"
+            );
+            membersBox.getChildren().add(row);
+        }
+
+        VBox content = new VBox(14, headerBox, repoBtn, membersBox);
+        content.setPadding(new Insets(14));
+        content.setPrefWidth(460);
+
+        pane.setContent(content);
+        dialog.showAndWait();
+    }
+
+    private void openUrl(String url) {
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(new URI(url));
+            } else {
+                setStatus("Open link in browser: " + url, false);
+            }
+        } catch (Exception ex) {
+            setStatus("Could not open URL: " + url, true);
+        }
     }
 
     private Node createTokenNode(int index, double size) {

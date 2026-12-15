@@ -1,8 +1,10 @@
 package mono.ui;
 
+import java.io.InputStream;
 import java.util.List;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import mono.GameEngine;
 import mono.Player;
@@ -19,6 +21,11 @@ public class MonopolyApp extends Application {
         this.userManager = new UserManager();
 
         primaryStage.setTitle("Monopoly");
+        
+        InputStream iconStream = getClass().getResourceAsStream("/sprites/icon.png");
+        if (iconStream != null) {
+            primaryStage.getIcons().add(new Image(iconStream));
+        }
         showLobby();
         primaryStage.show();
     }
