@@ -123,18 +123,6 @@ public class UserManager {
         }
     }
 
-    public void listUsers() {
-        if (users.isEmpty()) {
-            System.out.println("No users found.");
-            return;
-        }
-        for (User u : users) {
-            System.out.println("ID: " + u.getId() + " | Name: " + u.getName()
-                    + " | Email: " + u.getEmail() + " | Games: " + u.getGamesPlayed()
-                    + " | Wins: " + u.getWins());
-        }
-    }
-
     public ArrayList<User> getUsers() {
         return users;
     }

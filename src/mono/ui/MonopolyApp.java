@@ -1,13 +1,11 @@
 package mono.ui;
 
 import java.io.InputStream;
-import java.util.List;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import mono.GameEngine;
-import mono.Player;
 import mono.UserManager;
 
 public class MonopolyApp extends Application {
@@ -43,12 +41,6 @@ public void startGame(GameEngine engine) {
     primaryStage.setScene(boardScene);
     primaryStage.centerOnScreen();
 }
-
-    public void startGame(List<Player> players) {
-        GameEngine engine = new GameEngine(players, userManager);
-        startGame(engine);
-    }
-
     public static void main(String[] args) {
         launch(args);
     }

@@ -32,10 +32,6 @@ public class SoundManager {
         return muted;
     }
 
-    public static void setMuted(boolean mute) {
-        muted = mute;
-    }
-
     public static void toggleMute() {
         muted = !muted;
     }

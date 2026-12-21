@@ -201,7 +201,7 @@ int oldPos = curr.getPosition();
     
     
  // Appends tile landing outcomes to latestmsg for ui (y3ne lw et3ml action b3d ma el player et7rk zy ano ynzl 3ala chance then add el latest msg)
-    public void appendMessage(String extra) {
+    private void appendMessage(String extra) {
         this.lastMessage += extra;
     }
  
@@ -231,19 +231,6 @@ int oldPos = curr.getPosition();
             lastMessage=curr.getName()+ " bought " + prop.getName()+ " for $" + prop.getPrice() + "\n";
         }
     }
-
-    // Trade a property and keep both players' lists in sync
-    public boolean tradeProperty(PropertyTile prop, Player sender, Player receiver) {
-        if (!prop.trade(sender, receiver)) {
-            lastMessage = "Trade failed!\n";
-            return false;
-        }
-        sender.removeProperty(prop);
-        receiver.addProperty(prop);
-        lastMessage = sender.getName() + " traded " + prop.getName() + " to " + receiver.getName() + "\n";
-        return true;
-    }
- 
     
     public boolean canTradeProperty(PropertyTile prop, Player expectedOwner) {
         if (prop == null || expectedOwner == null) return false;

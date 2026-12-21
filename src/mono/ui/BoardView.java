@@ -11,7 +11,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import mono.*;
@@ -25,25 +24,11 @@ public class BoardView extends BorderPane {
     private static final double BOARD_SIZE = 720.0;
     private static final double CORNER_SIZE = 94.0;
     private static final double TILE_SIZE = (BOARD_SIZE - 2 * CORNER_SIZE) / 9.0;
-    private static final double SPRITE_SIZE = 34.0;
-
-    private static final String[] SPRITE_PATHS = {
-        "/sprites/player1.png",
-        "/sprites/player2.png",
-        "/sprites/player3.png",
-        "/sprites/player4.png",
-        "/sprites/player5.png",
-        "/sprites/player6.png"
-    };
-
-    private static final String[] FALLBACK_COLORS = {
-        "#EA2227", "#1D4ED8", "#2A9D8F", "#E9A825", "#7B2CBF", "#FB5607"
-    };
+    private static final double SPRITE_SIZE = 42.0;
 
     private final GameEngine engine;
     private final Runnable onBackToLobby;
 
-    // Board, Sprites & Animation State
     private final Pane boardPane;
     private final Map<Player, Node> playerSprites = new HashMap<>();
     private final Map<Player, Integer> displayedPositions = new HashMap<>();
@@ -51,12 +36,10 @@ public class BoardView extends BorderPane {
     private boolean isAnimating = false;
     private boolean gameOverPlayed = false;
 
-    // Left Sidebar (Player info + Owned Property Tables)
     private final Map<Player, Label> playerStatusLabels = new HashMap<>();
     private final Map<Player, TableView<PropertyTile>> playerTables = new HashMap<>();
     private final Map<Player, VBox> playerBoxes = new HashMap<>();
 
-    // Right Sidebar (Active turn, Dice, Current Tile, Log, Buttons)
     private final StackPane activeAvatarHolder = new StackPane();
     private final Label activePlayerLabel = new Label();
     private final Label die1Label = new Label("1");
@@ -75,7 +58,6 @@ public class BoardView extends BorderPane {
     private final Label rentMultiplierLabel = new Label("RENT: 1x (0/2 GO)");
     private int lastDisplayedMultiplier = 1;
 
-    // Game Over Overlay
     private final VBox gameOverOverlay;
     private final Label winnerLabel = new Label();
     private final VBox summaryBox = new VBox(6);
@@ -94,7 +76,6 @@ public class BoardView extends BorderPane {
             this.getStylesheets().add(cssUrl.toExternalForm());
         }
 
-        // --- CENTER: Board Image + Player Sprites + Game Over Overlay ---
         boardPane = new Pane();
         boardPane.setPrefSize(BOARD_SIZE, BOARD_SIZE);
         boardPane.setMaxSize(BOARD_SIZE, BOARD_SIZE);
@@ -127,10 +108,8 @@ public class BoardView extends BorderPane {
         centerStack.setPadding(new Insets(4));
         this.setCenter(centerStack);
 
-        // --- LEFT: Players & Owned Properties Tables ---
         this.setLeft(buildLeftSidebar());
 
-        // --- RIGHT: Controls, Dice, Tile Info, Log ---
         die1Label.getStyleClass().add("die-box");
         die2Label.getStyleClass().add("die-box");
         diceBox = new HBox(12, die1Label, die2Label);
@@ -159,27 +138,11 @@ public class BoardView extends BorderPane {
         return placeholder;
     }
 
-    private Node createSpriteNode(int playerIndex, double size) {
-        String path = SPRITE_PATHS[playerIndex % SPRITE_PATHS.length];
-        InputStream stream = getClass().getResourceAsStream(path);
-        if (stream != null) {
-            ImageView iv = new ImageView(new Image(stream));
-            iv.setFitWidth(size);
-            iv.setFitHeight(size);
-            iv.setPreserveRatio(true);
-            return iv;
-        }
-        Circle circle = new Circle(size / 2.2, Color.web(FALLBACK_COLORS[playerIndex % FALLBACK_COLORS.length]));
-        circle.setStroke(Color.BLACK);
-        circle.setStrokeWidth(2);
-        return new StackPane(circle);
-    }
-
     private void initPlayerSprites() {
         List<Player> players = engine.getPlayers();
         for (int i = 0; i < players.size(); i++) {
             Player p = players.get(i);
-            Node sprite = createSpriteNode(i, SPRITE_SIZE);
+            Node sprite = SpriteHelper.createSpriteNode(i, SPRITE_SIZE);
             double[] pos = calculateSpritePosition(p.getPosition(), i);
             sprite.setLayoutX(pos[0]);
             sprite.setLayoutY(pos[1]);
@@ -198,7 +161,7 @@ public class BoardView extends BorderPane {
         for (int i = 0; i < players.size(); i++) {
             Player p = players.get(i);
 
-            Node avatar = createSpriteNode(i, 26);
+            Node avatar = SpriteHelper.createSpriteNode(i, 32);
             Label statusLbl = new Label();
             statusLbl.setId("heading3");
             playerStatusLabels.put(p, statusLbl);
@@ -263,8 +226,8 @@ public class BoardView extends BorderPane {
         });
         rentMultiplierLabel.setStyle("-fx-font-size: 11; -fx-font-weight: bold; -fx-padding: 5 10 5 10; "
              + "-fx-background-color: #B8D8BE; -fx-text-fill: black; -fx-border-color: black; -fx-border-width: 1.5; -fx-background-radius: 4; -fx-border-radius: 4;");
-     HBox topBar = new HBox(8, muteBtn, rentMultiplierLabel);
-     topBar.setAlignment(Pos.CENTER);
+        HBox topBar = new HBox(8, muteBtn, rentMultiplierLabel);
+        topBar.setAlignment(Pos.CENTER);
 
         activePlayerLabel.setId("playerName");
         HBox turnHeader = new HBox(10, activeAvatarHolder, activePlayerLabel);
@@ -283,9 +246,9 @@ public class BoardView extends BorderPane {
         logArea.setPrefHeight(160);
         logArea.getStyleClass().add("game-log");
 
-for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, endTurnBtn)) {
-          btn.setMaxWidth(Double.MAX_VALUE);
-      }
+        for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, endTurnBtn)) {
+            btn.setMaxWidth(Double.MAX_VALUE);
+        }
 
         VBox buttonsBox = new VBox(10, rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, endTurnBtn);
         buttonsBox.setAlignment(Pos.CENTER);
@@ -339,7 +302,6 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
         });
 
         buyBtn.setOnAction(e -> {
-            
             if (!isAnimating && engine.canBuyCurrentProperty()) {
                 Player curr = engine.getCurrentPlayer();
                 double before = curr.getBalance();
@@ -350,11 +312,11 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
                 refreshUI(false);
             }
         });
-        
+
         buildBtn.setOnAction(e -> {
             if (!isAnimating) showBuildDialog();
         });
-        
+
         bailBtn.setOnAction(e -> {
             if (isAnimating) return;
             Player curr = engine.getCurrentPlayer();
@@ -402,7 +364,6 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
         Node sprite = playerSprites.get(player);
         int playerIdx = engine.getPlayers().indexOf(player);
 
-        // Player failed to roll out of jail: skip board movement
         if (stayedInJail) {
             if (onFinished != null) onFinished.run();
             return;
@@ -411,7 +372,6 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
         SequentialTransition sequence = new SequentialTransition();
         int walkedPos = startPos;
 
-        // Hop square-by-square around the perimeter
         for (int step = 1; step <= diceSteps; step++) {
             walkedPos = (startPos + step) % 40;
             final int stepTile = walkedPos;
@@ -440,7 +400,6 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
             sequence.getChildren().add(singleHop);
         }
 
-        // If sent to Jail after landing (Go To Jail or Chance card), slide straight to Jail
         if (walkedPos != finalPos) {
             double[] jailCoords = calculateSpritePosition(finalPos, playerIdx);
             Timeline toJail = new Timeline(
@@ -476,7 +435,7 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
         highlight.setLayoutX(center[0] - boxSize / 2.0);
         highlight.setLayoutY(center[1] - boxSize / 2.0);
 
-        boardPane.getChildren().add(1, highlight); // Above board image, below player tokens
+        boardPane.getChildren().add(1, highlight);
 
         FadeTransition fade = new FadeTransition(Duration.millis(650), highlight);
         fade.setFromValue(1.0);
@@ -563,8 +522,8 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
 
     private double[] calculateSpritePosition(int tileIndex, int playerIndex) {
         double[] center = calculateTileCenter(tileIndex);
-        double offsetX = ((playerIndex % 2) == 0 ? -10 : 10);
-        double offsetY = ((playerIndex / 2) == 0 ? -10 : 10);
+        double offsetX = ((playerIndex % 2) == 0 ? -12 : 12);
+        double offsetY = ((playerIndex / 2) == 0 ? -12 : 12);
 
         return new double[]{
             center[0] - (SPRITE_SIZE / 2.0) + offsetX,
@@ -572,7 +531,6 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
         };
     }
 
-    
     private void updateRentMultiplierBadge() {
         int mult = engine.getRentMultiplier();
         int progress = engine.getGoPassCount() % 2;
@@ -596,7 +554,7 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
             pulse.play();
         }
     }
-    
+
     private void updateButtonStates() {
         Player curr = engine.getCurrentPlayer();
         boolean over = engine.isGameOver();
@@ -613,13 +571,11 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
         List<Player> players = engine.getPlayers();
         int currIdx = players.indexOf(curr);
 
-        // 1. Active Player Header & Dice
-        activeAvatarHolder.getChildren().setAll(createSpriteNode(currIdx, 36));
+        activeAvatarHolder.getChildren().setAll(SpriteHelper.createSpriteNode(currIdx, 44));
         activePlayerLabel.setText(curr.getName() + "'s turn");
         die1Label.setText(String.valueOf(engine.getDice().getDie1()));
         die2Label.setText(String.valueOf(engine.getDice().getDie2()));
 
-        // 2. Current Square Info
         Tile tile = engine.getBoard().getTile(curr.getPosition());
         if (tile instanceof PropertyTile) {
             PropertyTile p = (PropertyTile) tile;
@@ -629,7 +585,6 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
             currentTileLabel.setText(tile.getName());
         }
 
-        // 3. Update Sprites & Left Sidebar Player Boxes
         for (int i = 0; i < players.size(); i++) {
             Player p = players.get(i);
             Node sprite = playerSprites.get(p);
@@ -656,10 +611,8 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
             }
         }
         updateRentMultiplierBadge();
-        // 4. Action Buttons State
         updateButtonStates();
 
-        // 5. Game Over Overlay
         if (engine.isGameOver()) {
             showGameOverOverlay();
         }
@@ -688,8 +641,8 @@ for (Button btn : Arrays.asList(rollBtn, buyBtn, buildBtn, bailBtn, tradeBtn, en
             refreshUI(false);
         }
     }
-    
-private void showBuildDialog() {
+
+    private void showBuildDialog() {
         Player curr = engine.getCurrentPlayer();
         List<PropertyTile> buildable = engine.getBuildableProperties(curr);
         if (buildable.isEmpty()) return;
@@ -735,8 +688,7 @@ private void showBuildDialog() {
         }
     }
 
-
-private void showTradeDialog() {
+    private void showTradeDialog() {
         Player curr = engine.getCurrentPlayer();
 
         List<Player> targets = new ArrayList<>();
@@ -758,7 +710,6 @@ private void showTradeDialog() {
         dialog.setTitle("Trade & Negotiations");
         dialog.setHeaderText("Build a Property + Cash Deal");
 
-        // 1. Target player selector
         ComboBox<Player> targetBox = new ComboBox<>();
         targetBox.getItems().addAll(targets);
         targetBox.setValue(targets.get(0));
@@ -776,9 +727,8 @@ private void showTradeDialog() {
         });
         targetBox.setButtonCell(targetBox.getCellFactory().call(null));
 
-        // 2. Your offer controls (Property + Cash)
         ComboBox<PropertyTile> myPropBox = new ComboBox<>();
-        myPropBox.getItems().add(null); // Allows Cash-Only offers
+        myPropBox.getItems().add(null);
         myPropBox.getItems().addAll(myTradeable);
         myPropBox.setValue(myTradeable.isEmpty() ? null : myTradeable.get(0));
         styleTradePropertyComboBox(myPropBox);
@@ -787,7 +737,6 @@ private void showTradeDialog() {
         myCashField.setPromptText("0");
         myCashField.setPrefWidth(100);
 
-        // 3. Their offer controls (Property + Cash)
         ComboBox<PropertyTile> theirPropBox = new ComboBox<>();
         styleTradePropertyComboBox(theirPropBox);
 
@@ -889,7 +838,6 @@ private void showTradeDialog() {
                 return;
             }
 
-            // Second-player Accept / Decline confirmation dialog
             Alert confirmOffer = new Alert(Alert.AlertType.CONFIRMATION);
             confirmOffer.setTitle("Incoming Trade Offer");
             confirmOffer.setHeaderText(target.getName() + ", do you accept " + curr.getName() + "'s offer?");
@@ -971,7 +919,6 @@ private void showTradeDialog() {
         info.setContentText(content);
         info.showAndWait();
     }
-
 
     private void showGameOverOverlay() {
         Player winner = engine.getWinner();

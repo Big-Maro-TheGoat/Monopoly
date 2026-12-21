@@ -24,29 +24,6 @@ public class User implements Serializable {
         this.gamesPlayed = gamesPlayed;
         this.wins = wins;
     }
-
-//return user info formatted into csv
-    public String toCsv() {
-        return id + "," + name + "," + email + "," + gamesPlayed + "," + wins;
-    }
-
-    public static User fromCsv(String csvLine) { //static method that takes strinig and converts it to user obj
-        String[] parts = csvLine.split(","); //everytime there is a , it puts it into a seprate place in the array
-        if (parts.length < 5) { //if less than 5 that means something is corrupted or null
-            return null;
-        }
-
-        
-        //calls the user constructor to create a new user object containg everything
-        return new User(
-            parts[0].trim(),
-            parts[1].trim(),
-            parts[2].trim(),
-            Integer.parseInt(parts[3].trim()),
-            Integer.parseInt(parts[4].trim())
-        );
-    }
-    
     
     public void incrementGamesPlayed(){ gamesPlayed++;}
     public void incrementWins() {wins++;}

@@ -10,7 +10,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import mono.GameEngine;
 import mono.Player;
 import mono.User;
@@ -28,17 +27,6 @@ public class LobbyView extends BorderPane {
     private static final int MIN_PLAYERS = 2;
     private static final int MAX_PLAYERS = 4;
 
-    private static final String[] SPRITE_PATHS = {
-        "/sprites/player1.png",
-        "/sprites/player2.png",
-        "/sprites/player3.png",
-        "/sprites/player4.png"
-    };
-
-    private static final String[] FALLBACK_COLORS = {
-        "#EA2227", "#1D4ED8", "#2A9D8F", "#E9A825"
-    };
-
     private static final String REPO_URL = "https://github.com/Big-Maro-TheGoat/Monopoly";
 
     private record TeamMember(String name, String role, String githubUrl) {}
@@ -55,11 +43,9 @@ public class LobbyView extends BorderPane {
     private final List<Player> lobbyPlayers = new ArrayList<>();
     private int guestCounter = 1;
 
-    //
     private final ToggleGroup modeGroup = new ToggleGroup();
     private final StackPane formHolder = new StackPane();
 
-    // Roster slots & footer
     private final VBox rosterSlotsBox = new VBox(10);
     private final Label statusLabel = new Label();
     private final Button startGameBtn = new Button("START GAME");
@@ -153,7 +139,6 @@ public class LobbyView extends BorderPane {
         Label cardTitle = new Label("ADD PLAYER");
         cardTitle.setId("heading3");
 
-        // Mode selector buttons
         ToggleButton loginModeBtn = createModeButton("LOGIN", true);
         ToggleButton registerModeBtn = createModeButton("NEW ACCOUNT", false);
         ToggleButton guestModeBtn = createModeButton("GUEST", false);
@@ -284,7 +269,7 @@ public class LobbyView extends BorderPane {
                     emailField.clear();
                 }
             } else {
-                setStatus("Could not save account to users.csv.", true);
+                setStatus("Could not save account to users.dat.", true);
             }
         });
 
@@ -299,7 +284,7 @@ public class LobbyView extends BorderPane {
     }
 
     private VBox buildGuestForm() {
-        Label hint = new Label("Play a quick match without saving stats to users.csv.");
+        Label hint = new Label("Play a quick match without saving stats to users.dat.");
         hint.setStyle("-fx-font-family: Arial; -fx-font-size: 13; -fx-text-fill: #222222;");
         hint.setWrapText(true);
 
@@ -357,7 +342,7 @@ public class LobbyView extends BorderPane {
             slotRow.setPadding(new Insets(10, 12, 10, 12));
             slotRow.setPrefHeight(62);
 
-            Node token = createTokenNode(i, 32);
+            Node token = SpriteHelper.createSpriteNode(i, 42);
 
             if (i < lobbyPlayers.size()) {
                 Player p = lobbyPlayers.get(i);
@@ -524,15 +509,14 @@ public class LobbyView extends BorderPane {
         pane.setStyle("-fx-background-color: #E4F2E6; -fx-border-color: black; -fx-border-width: 3;");
         pane.getButtonTypes().add(ButtonType.CLOSE);
 
-        // Header with game icon and title
         HBox headerBox = new HBox(12);
         headerBox.setAlignment(Pos.CENTER_LEFT);
 
         InputStream iconStream = getClass().getResourceAsStream("/sprites/icon.png");
         if (iconStream != null) {
             ImageView iconView = new ImageView(new Image(iconStream));
-            iconView.setFitWidth(48);
-            iconView.setFitHeight(48);
+            iconView.setFitWidth(56);
+            iconView.setFitHeight(56);
             iconView.setPreserveRatio(true);
             headerBox.getChildren().add(iconView);
         }
@@ -544,7 +528,6 @@ public class LobbyView extends BorderPane {
         );
         headerBox.getChildren().add(titleLbl);
 
-        // Game GitHub Repository button
         Button repoBtn = new Button("GAME GITHUB REPOSITORY  ↗");
         repoBtn.setMaxWidth(Double.MAX_VALUE);
         repoBtn.setStyle(
@@ -554,7 +537,6 @@ public class LobbyView extends BorderPane {
         );
         repoBtn.setOnAction(e -> openUrl(REPO_URL));
 
-        // Team member cards with individual GitHub buttons
         VBox membersBox = new VBox(8);
         for (TeamMember member : TEAM_MEMBERS) {
             Label nameLbl = new Label(member.name());
@@ -602,22 +584,6 @@ public class LobbyView extends BorderPane {
         } catch (Exception ex) {
             setStatus("Could not open URL: " + url, true);
         }
-    }
-
-    private Node createTokenNode(int index, double size) {
-        String path = SPRITE_PATHS[index % SPRITE_PATHS.length];
-        InputStream stream = getClass().getResourceAsStream(path);
-        if (stream != null) {
-            ImageView iv = new ImageView(new Image(stream));
-            iv.setFitWidth(size);
-            iv.setFitHeight(size);
-            iv.setPreserveRatio(true);
-            return iv;
-        }
-        Circle circle = new Circle(size / 2.2, Color.web(FALLBACK_COLORS[index % FALLBACK_COLORS.length]));
-        circle.setStroke(Color.BLACK);
-        circle.setStrokeWidth(2);
-        return new StackPane(circle);
     }
 
     private VBox styleCard(VBox box) {
