@@ -14,6 +14,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import mono.*;
+import javafx.application.Platform;
 
 import java.io.InputStream;
 import java.net.URL;
@@ -294,9 +295,9 @@ public class BoardView extends BorderPane {
 
                     refreshUI(false);
 
-                    if (!engine.isGameOver() && engine.canBuyCurrentProperty()) {
-                        showBuyPropertyDialog();
-                    }
+if (!engine.isGameOver() && engine.canBuyCurrentProperty()) {
+    Platform.runLater(this::showBuyPropertyDialog);
+}
                 });
             });
         });
