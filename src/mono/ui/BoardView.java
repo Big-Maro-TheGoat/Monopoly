@@ -80,10 +80,10 @@ public class BoardView extends BorderPane {
         boardPane = new Pane();
         boardPane.setPrefSize(BOARD_SIZE, BOARD_SIZE);
         boardPane.setMaxSize(BOARD_SIZE, BOARD_SIZE);
-
+        
         boardPane.getChildren().add(createBoardBackground());
-        initPlayerSprites();
-
+         initPlayerSprites();
+        
         Label gameOverTitle = new Label("GAME OVER");
         gameOverTitle.setId("gameOverTitle");
         winnerLabel.setId("winnerLabel");

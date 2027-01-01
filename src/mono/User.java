@@ -38,4 +38,10 @@ public class User implements Serializable {
     public void setName(String name) { this.name = name; }
     public void setEmail(String email) { this.email = email; }
     
+    @Override
+    
+    public String toString(){
+        return name;
+    }
+   
 }
