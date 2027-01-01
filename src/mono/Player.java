@@ -3,9 +3,6 @@ package mono;
 import java.util.List;
 import java.util.ArrayList;
 
-   //mestane ali y3ml 7agto.... uncommented!
-
-
 public class Player {
     private String name;
     private int position;
